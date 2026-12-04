@@ -1,6 +1,7 @@
 {
   "name": "MemoryLeakStudy",
   "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postStartCommand": "sudo sysctl -w vm.mmap_rnd_bits=28",
   "customizations": {
     "vscode": {
       "extensions": [
