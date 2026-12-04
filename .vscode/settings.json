@@ -1,0 +1,8 @@
+{
+  "code-runner.runInTerminal": true,
+  "code-runner.saveFileBeforeRun": true,
+  "code-runner.executorMap": {
+    "cpp": "cd $dir && g++ -Wall -Wextra -g -fsanitize=address $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
+    "c": "cd $dir && gcc -Wall -Wextra -g -fsanitize=address $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt"
+  }
+}
