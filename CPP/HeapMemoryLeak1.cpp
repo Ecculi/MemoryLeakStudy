@@ -1,5 +1,5 @@
 // Manual run: on Terminal window: 
-// cd CPP
+// cd /workspaces/MemoryLeakStudy/CPP
 // g++ -Wall -Wextra -g -fsanitize=address HeapMemoryLeak1.cpp -o HeapMemoryLeak1 && ./HeapMemoryLeak1
 
 #include <iostream>
