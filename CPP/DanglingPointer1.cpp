@@ -10,13 +10,19 @@ int main()
     *p1 = 42;
 
     int *p2 = p1; // p2 points to the same memory (not dangling yet)
-    std::cout << "A: p1:" << *p1 << " p2:" << *p2 << std::endl;
+    std::cout << "A: p1:" << *p1 << " p2:" << *p2 << std::endl;      // OK: memory is valid
 
     delete[] p1; // MEMORY FREED: from this point on, BOTH p1 AND p2 are dangling pointers!
-    std::cout << "B: p1:" << *p1 << " p2:" << *p2 << std::endl; // DANGLING POINTER USE (p1 and p2) -> often crashes here
+    // Printing the pointer VALUES (addresses) is safe, reading what they point to is not.
+    std::cout << "B: p1:" << p1 << " p2:" << p2
+              << "  <- both still hold the old address, nothing shows the memory is gone" << std::endl;
 
     p1 = nullptr; // p1 is no longer a dangling pointer, it is nullptr (p2 is STILL a dangling pointer)
-    std::cout << "C: p1:" << *p1 << " p2:" << *p2 << std::endl; // *p1 = nullptr dereference, *p2 = DANGLING POINTER USE
+    std::cout << "C: p1 is " << (p1 ? "NOT null" : "null -> can be checked safely")
+              << ", p2 is " << (p2 ? "NOT null -> looks valid, but is dangling!" : "null") << std::endl;
+
+    // DANGLING POINTER USE: run this LAST, because it can crash the program.
+    std::cout << "D: p2:" << *p2 << std::endl;   // heap-use-after-free -> garbage or crash
 
     return 0;
 }
@@ -24,34 +30,28 @@ int main()
 
 //This code will print (addresses and PID's will vary):
 /*
-- if  '-fsanitize=address' compilation flag is NOT used, print out will be:
 A: p1:42 p2:42
-B: p1:1169201891 p2:1169201891
-
-...Program finished with exit code 139
-
-
-- if  '-fsanitize=address' compilation flag is  used, print out will be:
-A: p1:42 p2:42
+B: p1:0x604000000010 p2:0x604000000010  <- both still hold the old address, nothing shows the memory is gone
+C: p1 is null -> can be checked safely, p2 is NOT null -> looks valid, but is dangling!
 =================================================================
-==7269==ERROR: AddressSanitizer: heap-use-after-free on address 0x604000000010 at pc 0x5c9538cca49a bp 0x7fffbde1d740 sp 0x7fffbde1d730
+==34797==ERROR: AddressSanitizer: heap-use-after-free on address 0x604000000010 at pc 0x583e208e5e59 bp 0x7fffb63e0690 sp 0x7fffb63e0680
 READ of size 4 at 0x604000000010 thread T0
-    #0 0x5c9538cca499 in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:16
-    #1 0x72295b887082 in __libc_start_main ../csu/libc-start.c:308
-    #2 0x5c9538cca24d in _start (/workspaces/MemoryLeakStudy/CPP/DanglingPointer1+0x124d)
+    #0 0x583e208e5e58 in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:25
+    #1 0x77bbb1d7b082 in __libc_start_main ../csu/libc-start.c:308
+    #2 0x583e208e52cd in _start (/workspaces/MemoryLeakStudy/CPP/DanglingPointer1+0x32cd)
 
 0x604000000010 is located 0 bytes inside of 40-byte region [0x604000000010,0x604000000038)
 freed by thread T0 here:
-    #0 0x72295beb16ef in operator delete[](void*) ../../../../src/libsanitizer/asan/asan_new_delete.cc:168
-    #1 0x5c9538cca44b in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:15
-    #2 0x72295b887082 in __libc_start_main ../csu/libc-start.c:308
+    #0 0x77bbb2d126ef in operator delete[](void*) ../../../../src/libsanitizer/asan/asan_new_delete.cc:168
+    #1 0x583e208e5803 in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:15
+    #2 0x77bbb1d7b082 in __libc_start_main ../csu/libc-start.c:308
 
 previously allocated by thread T0 here:
-    #0 0x72295beb0787 in operator new[](unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cc:107
-    #1 0x5c9538cca31e in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:9
-    #2 0x72295b887082 in __libc_start_main ../csu/libc-start.c:308
+    #0 0x77bbb2d11787 in operator new[](unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cc:107
+    #1 0x583e208e539f in main /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:9
+    #2 0x77bbb1d7b082 in __libc_start_main ../csu/libc-start.c:308
 
-SUMMARY: AddressSanitizer: heap-use-after-free /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:16 in main
+SUMMARY: AddressSanitizer: heap-use-after-free /workspaces/MemoryLeakStudy/CPP/DanglingPointer1.cpp:25 in main
 Shadow bytes around the buggy address:
   0x0c087fff7fb0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
   0x0c087fff7fc0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
@@ -84,5 +84,5 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   Left alloca redzone:     ca
   Right alloca redzone:    cb
   Shadow gap:              cc
-==7269==ABORTING
+==34797==ABORTING
 */
