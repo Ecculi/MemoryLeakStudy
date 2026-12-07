@@ -3,7 +3,7 @@
   "code-runner.saveFileBeforeRun": true,
   "code-runner.ignoreSelection": true,
   "code-runner.executorMap": {
-    "cpp": "cd $dir && g++ -Wall -Wextra -g -fsanitize=address $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
-    "c": "cd $dir && gcc -Wall -Wextra -g -fsanitize=address $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt"
+    "cpp": "cd $dir && g++ -Wall -Wextra -g -fsanitize=address,undefined $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
+    "c": "cd $dir && gcc -Wall -Wextra -g -fsanitize=address,undefined $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt"
   }
 }
