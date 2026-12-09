@@ -30,3 +30,41 @@ Go to https://github.com/codespaces, click **⋯** next to your Codespace and ch
 
 ## Tips
 - **`AddressSanitizer:DEADLYSIGNAL`?** Newer kernels use 32-bit ASLR (Address Space Layout Randomization), which collides with AddressSanitizer's (ASan) shadow memory. The devcontainer fixes this automatically on start; to fix it manually, run `sudo sysctl -w vm.mmap_rnd_bits=28`.
+
+
+## Debug vs. release builds
+
+### ▷ button = debug build with sanitizers (default)
+The ▷ button compiles every example with:
+
+```
+-Wall -Wextra -g -fsanitize=address,undefined
+```
+
+AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan) show **the cause** of a bug: the exact line where memory was allocated, freed or misused. This is the build to use for learning and for finding bugs.
+
+Sanitizers are **not used in release builds**. They slow the program down roughly 2x, use several times more memory, and are debugging tools, not security protection.
+
+### Release build + Valgrind = what users actually run
+To see how a bug behaves in a real release build, compile **without** sanitizers and check the binary with Valgrind:
+
+```bash
+# install Valgrind once per Codespace
+sudo apt-get update && sudo apt-get install -y valgrind
+
+# C++ example
+cd CPP
+g++ -O2 -g HeapMemoryLeak1.cpp -o HeapMemoryLeak1_release
+./HeapMemoryLeak1_release                                    # runs "fine": the bug is invisible
+valgrind --leak-check=full ./HeapMemoryLeak1_release         # Valgrind finds it in the release binary
+
+# C example
+cd C
+gcc -O2 -g ReallocLeak1.c -o ReallocLeak1_release
+valgrind --leak-check=full ./ReallocLeak1_release
+```
+
+Notes:
+- Keep `-g` in the release build so Valgrind can show line numbers.
+- **Don't combine ASan and Valgrind.** Valgrind cannot run a binary built with `-fsanitize=address`.
+- `-O2` may change what you see. The compiler can remove an allocation that is never used, so a leak visible in the debug build may disappear in the release build. Run it to find out; don't assume.
