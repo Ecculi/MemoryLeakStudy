@@ -73,4 +73,8 @@ CPP/*
 C/*
 !C/*.c
 
+# .NET build output
+bin/
+obj/
+
 tempCodeRunnerFile*

@@ -4,6 +4,7 @@
   "code-runner.ignoreSelection": true,
   "code-runner.executorMap": {
     "cpp": "cd $dir && g++ -Wall -Wextra -g -fsanitize=address,undefined $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
-    "c": "cd $dir && gcc -Wall -Wextra -g -fsanitize=address,undefined $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt"
+    "c": "cd $dir && gcc -Wall -Wextra -g -fsanitize=address,undefined $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
+    "csharp": "cd $dir && dotnet run -c Release"
   }
 }
