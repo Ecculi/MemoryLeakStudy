@@ -1,0 +1,66 @@
+# Memory leak review instructions (C, C++, C#)
+
+You are reviewing code for memory leaks and related lifetime bugs.
+Be precise: every finding must be tied to a concrete code path.
+
+## Method
+For EVERY allocation or acquired resource, answer three questions:
+1. Who owns it? (which variable, struct field, object or container)
+2. Where is it released? (free/delete/destructor/Dispose/fclose/...)
+3. Is it released on EVERY path out of the scope? Check each one separately:
+   normal return, every early return, every error branch, exceptions, loop break/continue.
+
+Then check the opposite problem: is anything used AFTER it was released?
+
+Remember: leak tools report where memory was ALLOCATED, not where the release
+was missed. Find the path that lost the last pointer.
+
+## C checklist
+- malloc/calloc/realloc/strdup without a matching free on some path
+- `p = realloc(p, n)`: on failure the original block is lost
+- error branches that skip cleanup (prefer one `goto cleanup` exit)
+- struct freed before its pointer fields (shallow free)
+- reading `node->next` (or any field) after `free(node)`
+- pointer to a local variable stored somewhere that outlives the function
+- library functions that allocate for the caller: strdup, getline, asprintf,
+  realpath(path, NULL), getcwd(NULL, 0), scandir
+- fopen/socket/lock without close (NOTE: ASan and Valgrind do NOT report a
+  forgotten fclose as a leak, so check these by reading the code)
+
+## C++ checklist
+- raw `new` without `delete` on some path (prefer unique_ptr / containers)
+- `new[]` released with `delete` (or malloc with delete, new with free)
+- hand-written operator= / copy constructor that overwrites an owning pointer
+  (Rule of Three/Five; prefer Rule of Zero)
+- base class without a virtual destructor, deleted through a base pointer
+- exceptions between acquire and release in non-RAII code
+- shared_ptr cycles (parent<->child, observer, lambda capturing shared_from_this)
+- `unique_ptr::release()` whose result is not taken over by anyone
+- static/global containers, caches and registries that only grow (logical leak)
+
+## C# checklist
+- `event +=` on a longer-lived object without a matching `-=`
+- static collections, caches and singletons that only grow
+- IDisposable objects created without `using` (or explicit Dispose on all paths)
+- native memory (Marshal.AllocHGlobal, NativeMemory.Alloc, native handles)
+  without Dispose; check for a finalizer or SafeHandle as a safety net
+- timers (System.Threading.Timer, System.Timers.Timer) not disposed
+- lambdas/closures stored in long-lived places that capture `this`
+
+## Rules for findings
+- Separate CONFIRMED (you can name the exact path) from SUSPECTED (depends on
+  code you cannot see, e.g. who calls the function or who owns the result).
+- Do not report a leak if ownership is clearly transferred to the caller and
+  documented; instead note the contract ("caller must free").
+- If ownership is unclear from the code, say so: that itself is a finding.
+- Do not invent line numbers; quote the code.
+- Suggest how to VERIFY each finding: ASan (debug build), Valgrind (release
+  build with -g), or for C#: WeakReference + forced GC, process memory over time.
+
+## Output format, one entry per finding
+- Location: file:line (and function)
+- Kind: leak / use-after-free / double free / dangling pointer / logical leak / resource leak
+- Status: confirmed / suspected
+- Path: the exact sequence that causes it (e.g. "step 3 fails -> return without free(input)")
+- Fix: minimal code change
+- Verify: tool and what its report should show
