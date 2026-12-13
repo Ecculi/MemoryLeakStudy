@@ -1,6 +1,6 @@
 // Manual run: on Terminal window: 
 // cd /workspaces/MemoryLeakStudy/CPP
-// g++ -Wall -Wextra -g -fsanitize=address,undefined ExecptionLeak1.cpp -o ExecptionLeak1 && ./ExecptionLeak1
+// g++ -Wall -Wextra -g -fsanitize=address,undefined ExceptionLeak1.cpp -o ExceptionLeak1 && ./ExceptionLeak1
 // 
 
 #include <iostream>
