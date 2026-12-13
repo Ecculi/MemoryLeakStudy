@@ -70,8 +70,10 @@ Testing/
 # Compiled examples (files without extension)
 CPP/*
 !CPP/*.cpp
+!CPP/*.md
 C/*
 !C/*.c
+!C/*.md
 
 # .NET build output
 bin/
