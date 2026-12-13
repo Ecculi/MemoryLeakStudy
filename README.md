@@ -68,3 +68,22 @@ Notes:
 - Keep `-g` in the release build so Valgrind can show line numbers.
 - **Don't combine ASan and Valgrind.** Valgrind cannot run a binary built with `-fsanitize=address`.
 - `-O2` may change what you see. The compiler can remove an allocation that is never used, so a leak visible in the debug build may disappear in the release build. Run it to find out; don't assume.
+
+## C# examples
+
+C# has a garbage collector (GC), so ASan and Valgrind are not used. A C# "leak" is
+memory that is still referenced (logical leak), or memory outside the GC that is
+never released (missing `Dispose()`). Each example measures this itself and prints the result.
+
+### Running
+Each example is its own project folder (`.csproj` + `Program.cs`).
+Open `Program.cs` and click ▷, or run it in the terminal:
+
+```bash
+cd CSharp/EventHandlerLeak1
+dotnet run -c Release
+```
+
+Always use `-c Release` (the ▷ button does). In a Debug build the JIT may keep local
+variables alive until the end of a method, and then even the correct version looks like it leaks.
+
